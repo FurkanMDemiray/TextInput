@@ -1,97 +1,231 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# React Native TextInput Chat Demo
 
-# Getting Started
+A comprehensive chat UI demo built with [react-native-gifted-chat](https://github.com/faridsafi/react-native-gifted-chat).
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Features
 
-## Step 1: Start Metro
+- **Custom Send Button** - Styled send button with disabled state
+- **Custom Message Bubbles** - Timestamps and read receipt indicators
+- **Action Button** - Photo, Location, Document attachments via ActionSheet
+- **Accessory Toolbar** - Microphone, emoji, and attachment buttons
+- **Typing Indicator** - Animated typing dots
+- **Quick Replies** - Bot-style quick reply buttons
+- **Swipe-to-Reply** - Swipe left on messages to reply
+- **Reply Preview** - Shows reply context in input
+- **Long-press Actions** - Copy, delete, or reply to messages
+- **Auto-responder** - Simulated bot responses
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Requirements
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+| Package | Version |
+|---------|---------|
+| React Native | >= 0.70.0 |
+| iOS | >= 13.4 |
+| Android | API 21+ |
+| TypeScript | >= 5.0 |
 
-```sh
-# Using npm
-npm start
+## Installation
 
-# OR using Yarn
-yarn start
+### 1. Install Dependencies
+
+```bash
+npm install react-native-gifted-chat react-native-reanimated react-native-gesture-handler react-native-safe-area-context react-native-keyboard-controller
 ```
 
-## Step 2: Build and run your app
+Or with yarn:
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+```bash
+yarn add react-native-gifted-chat react-native-reanimated react-native-gesture-handler react-native-safe-area-context react-native-keyboard-controller
 ```
+
+### 2. Configure Babel
+
+Add the worklets plugin to `babel.config.js`:
+
+```javascript
+module.exports = {
+  presets: ['module:@react-native/babel-preset'],
+  plugins: ['react-native-worklets/plugin'],
+};
+```
+
+### 3. Install iOS Pods
+
+```bash
+cd ios && pod install
+```
+
+### 4. Install Worklets (if using Reanimated v4)
+
+```bash
+npm install react-native-worklets
+```
+
+## Usage
+
+### Basic Usage
+
+```tsx
+import { GiftedChat } from 'react-native-gifted-chat';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
+function App() {
+  const [messages, setMessages] = useState([]);
+
+  const onSend = useCallback((messages = []) => {
+    setMessages(previousMessages =>
+      GiftedChat.append(previousMessages, messages),
+    );
+  }, []);
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <GiftedChat
+        messages={messages}
+        onSend={messages => onSend(messages)}
+        user={{
+          _id: 1,
+        }}
+      />
+    </GestureHandlerRootView>
+  );
+}
+```
+
+### With Keyboard Offset
+
+For proper keyboard handling, use safe area insets:
+
+```tsx
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+function ChatScreen() {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <GiftedChat
+      keyboardAvoidingViewProps={{
+        keyboardVerticalOffset: insets.top + 44,
+      }}
+      // ... other props
+    />
+  );
+}
+```
+
+### With Navigation Header
+
+```tsx
+import { useHeaderHeight } from '@react-navigation/elements';
+
+function ChatScreen() {
+  const headerHeight = useHeaderHeight();
+
+  return (
+    <GiftedChat
+      keyboardAvoidingViewProps={{ keyboardVerticalOffset: headerHeight }}
+      // ... other props
+    />
+  );
+}
+```
+
+## Demo Component
+
+This project includes a full-featured chat demo at `src/components/TextIntput.tsx`.
+
+### Using the Demo
+
+```tsx
+// App.tsx
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import TextInput from './src/components/TextIntput';
+
+function App() {
+  return (
+    <SafeAreaProvider>
+      <TextInput />
+    </SafeAreaProvider>
+  );
+}
+```
+
+## Key Props Reference
+
+| Prop | Description |
+|------|-------------|
+| `messages` | Array of message objects |
+| `onSend` | Callback when sending a message |
+| `user` | Current user object `{ _id, name, avatar }` |
+| `renderBubble` | Custom bubble component |
+| `renderSend` | Custom send button |
+| `renderActions` | Custom action button (left of input) |
+| `renderAccessory` | Custom accessory toolbar (below input) |
+| `onLongPressMessage` | Callback for long-press actions |
+| `quickReplies` | Quick reply buttons configuration |
+| `reply` | Reply/swipe-to-reply configuration |
+| `isTyping` | Show typing indicator |
+| `keyboardAvoidingViewProps` | Keyboard handling props |
+
+## Message Structure
+
+```typescript
+interface IMessage {
+  _id: string | number;
+  text: string;
+  createdAt: Date | number;
+  user: {
+    _id: string | number;
+    name?: string;
+    avatar?: string;
+  };
+  image?: string;
+  video?: string;
+  audio?: string;
+  system?: boolean;
+  sent?: boolean;
+  received?: boolean;
+  quickReplies?: QuickReplies;
+  replyMessage?: ReplyMessage;
+}
+```
+
+## Running the App
 
 ### iOS
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+```bash
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+### Android
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+```bash
+npm run android
+```
 
-## Step 3: Modify your app
+### Start Metro
 
-Now that you have successfully run the app, let's make changes!
+```bash
+npm start
+```
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+## Troubleshooting
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+### "Unable to find specification for RNWorklets"
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+Run:
+```bash
+cd ios && pod install --repo-update
+```
 
-## Congratulations! :tada:
+### Build errors with xcconfig
 
-You've successfully run and modified your React Native App. :partying_face:
+Reset CocoaPods:
+```bash
+cd ios && rm -rf Pods Podfile.lock && pod install
+```
 
-### Now what?
+## License
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+MIT
