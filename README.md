@@ -226,6 +226,10 @@ Reset CocoaPods:
 cd ios && rm -rf Pods Podfile.lock && pod install
 ```
 
-## License
+## Preview
 
-MIT
+| Text Input |
+| :---: |
+| <video src="https://github.com/user-attachments/assets/00571144-e46c-4e2d-ba15-4182a4f42510" controls></video> |
+
+
